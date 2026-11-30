@@ -5,8 +5,6 @@
 
 **The Android toolchain for Flutter, without Android Studio.**
 
-![droidkit setting up the Android SDK from scratch](https://raw.githubusercontent.com/sawongam/droidkit/master/.github/assets/demo.gif)
-
 droidkit is a cross-platform CLI (Linux, macOS, Windows) that installs and
 manages the JDK, Android SDK, build tools, licenses, emulator and virtual
 devices Flutter needs, wires them into Flutter and your shell, and repairs

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 /// The current droidkit version. Kept in sync with `pubspec.yaml` by a test.
-const packageVersion = '1.0.1';
+const packageVersion = '1.0.2';
 
 /// Whether droidkit runs as a standalone binary (from a GitHub release)
 /// rather than through `dart pub global activate`.
