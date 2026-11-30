@@ -1,0 +1,108 @@
+name: Release
+
+# Push a `vX.Y.Z` tag to build standalone binaries and publish a GitHub
+# Release. Run it by hand to (re)build the binaries for an existing tag.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to build, e.g. v1.0.1
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: linux-x64 }
+          - { os: ubuntu-24.04-arm, target: linux-arm64 }
+          - { os: macos-latest, target: macos-arm64 }
+          - { os: macos-15-intel, target: macos-x64 }
+          - { os: windows-latest, target: windows-x64 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+      - name: Check the tag matches pubspec.yaml
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version: *//p' pubspec.yaml)
+          [ "v$version" = "$TAG" ] ||
+            { echo "::error::tag $TAG does not match pubspec version $version"; exit 1; }
+      - name: Compile and package
+        shell: bash
+        run: |
+          mkdir -p dist
+          if [ "$RUNNER_OS" = Windows ]; then
+            dart compile exe bin/droidkit.dart -o droidkit.exe
+            ./droidkit.exe --version
+            7z a "dist/droidkit-${{ matrix.target }}.zip" droidkit.exe LICENSE README.md
+          else
+            dart compile exe bin/droidkit.dart -o droidkit
+            ./droidkit --version
+            tar -czf "dist/droidkit-${{ matrix.target }}.tar.gz" droidkit LICENSE README.md
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: droidkit-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum droidkit-* > SHA256SUMS && cat SHA256SUMS
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="## ${TAG#v}" '$0 == v {on=1; next} /^## / {on=0} on' \
+            CHANGELOG.md > notes.md
+          cat >> notes.md <<EOF
+
+          ## Install
+
+          \`\`\`sh
+          dart pub global activate droidkit ${TAG#v}
+          \`\`\`
+
+          Or grab a standalone binary below (no Dart needed), or use the
+          [install script](https://github.com/${{ github.repository }}#install).
+          EOF
+          cat notes.md
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --title "droidkit ${TAG#v}" \
+              --notes-file notes.md --verify-tag
+          fi

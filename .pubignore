@@ -1,3 +1,5 @@
 .dart_tool/
 build/
 coverage/
+install.sh
+install.ps1

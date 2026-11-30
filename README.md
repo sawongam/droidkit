@@ -33,7 +33,14 @@ Android Studio is a multi-gigabyte IDE. If you use VS Code, Zed, Neovim, a
 headless server or CI, you only need the SDK and an emulator. Setting those up
 by hand means the right cmdline-tools layout, a compatible JDK, licenses, a
 system image for your CPU, an AVD and environment variables. droidkit does it
-in one command, and it's written in Dart, so anyone with Flutter can run it.
+in one command, and runs anywhere Flutter does, or as a standalone binary.
+
+| | Android Studio | `sdkmanager` by hand | droidkit |
+| --- | --- | --- | --- |
+| Download size | multi-GB IDE + SDK | SDK only | SDK only |
+| Steps to a working emulator | setup wizard + Device Manager | JDK, layout, licenses, image, AVD, env vars | `droidkit setup` |
+| Works headless / on CI | no | yes, with scripting | yes, `--yes` |
+| Diagnoses a broken setup | partly | no | `droidkit doctor --fix` |
 
 ## Features
 
@@ -49,13 +56,30 @@ in one command, and it's written in Dart, so anyone with Flutter can run it.
 
 ## Install
 
-Requires the Dart SDK (bundled with Flutter).
+**With Dart** (bundled with Flutter):
 
 ```sh
 dart pub global activate droidkit
 ```
 
 Add `~/.pub-cache/bin` (Windows: `%LOCALAPPDATA%\Pub\Cache\bin`) to your `PATH`.
+
+**Standalone binary** (no Dart needed):
+
+```sh
+# Linux / macOS
+curl -fsSL https://raw.githubusercontent.com/sawongam/droidkit/master/install.sh | sh
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/sawongam/droidkit/master/install.ps1 | iex
+```
+
+The scripts verify the SHA-256 checksum and install to `~/.local/bin`
+(Windows: `%LOCALAPPDATA%\droidkit\bin`). Pin a version with
+`DROIDKIT_VERSION=1.0.1`, or download the archives yourself from
+[Releases](https://github.com/sawongam/droidkit/releases).
 
 ## Usage
 
@@ -83,6 +107,9 @@ droidkit doctor --fix   # diagnose and repair an existing setup
 
 Global options: `--sdk-root <path>`, `--yes`, `--verbose`. Run
 `droidkit help <command>` for details. More in [example/](example/README.md).
+
+**Tab completion** for bash and zsh: run `droidkit install-completion-files`
+once, then open a new shell.
 
 ## CI (GitHub Actions)
 
@@ -142,10 +169,12 @@ without asking.
 
 ```sh
 droidkit clean --all
-dart pub global deactivate droidkit
+dart pub global deactivate droidkit   # or delete the standalone binary
 ```
 
 ## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```sh
 dart format . && dart analyze --fatal-infos && dart test

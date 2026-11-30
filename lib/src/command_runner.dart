@@ -26,6 +26,7 @@ import 'package:droidkit/src/version.dart';
 import 'package:file/local.dart';
 import 'package:mason_logger/mason_logger.dart';
 import 'package:path/path.dart' as p;
+import 'package:pub_semver/pub_semver.dart';
 import 'package:pub_updater/pub_updater.dart';
 
 /// The executable name.
@@ -242,14 +243,13 @@ class DroidkitCommandRunner extends CompletionCommandRunner<int> {
           .timeout(const Duration(seconds: 3));
       stamp.parent.createSync(recursive: true);
       stamp.writeAsStringSync(latest);
-      if (latest != packageVersion) {
+      if (Version.parse(latest) > Version.parse(packageVersion)) {
         _logger
           ..info('')
           ..info(
             '${lightYellow.wrap('Update available!')} '
             '${lightCyan.wrap(packageVersion)} → ${lightCyan.wrap(latest)}\n'
-            'Run ${lightCyan.wrap('dart pub global activate $packageName')} '
-            'to update.',
+            'To update: ${lightCyan.wrap(updateHint())}',
           );
       }
     } on Object {

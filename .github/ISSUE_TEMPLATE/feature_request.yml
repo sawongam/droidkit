@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest something droidkit should do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The problem, not the solution. What's slow, missing or annoying today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like droidkit to do?
+      placeholder: e.g. `droidkit sdk install --ndk` installs the NDK Flutter asks for.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Workarounds you use now

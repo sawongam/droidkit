@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:droidkit/src/commands/droidkit_command.dart';
 import 'package:droidkit/src/commands/env_command.dart';
 import 'package:droidkit/src/env/shell_profile.dart';
+import 'package:droidkit/src/version.dart';
 import 'package:mason_logger/mason_logger.dart';
 
 /// `droidkit clean`.
@@ -77,10 +78,7 @@ class CleanCommand extends DroidkitCommand {
     }
     final config = File(paths.configFile);
     if (config.existsSync()) config.deleteSync();
-    logger.info(
-      'Done. Uninstall droidkit itself with `dart pub global deactivate '
-      'droidkit`.',
-    );
+    logger.info('Done. To uninstall droidkit itself: ${uninstallHint()}');
     return ExitCode.success.code;
   }
 }
