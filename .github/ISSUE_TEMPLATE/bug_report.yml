@@ -1,0 +1,58 @@
+name: Bug report
+description: Something in droidkit is broken or behaves unexpectedly.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you ran, what you expected, and what you got instead.
+      placeholder: |
+        I ran `droidkit setup` and …
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `droidkit --verbose doctor`
+      description: Remove anything private first.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: droidkit version
+      description: Output of `droidkit --version`.
+      placeholder: 1.0.1
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install droidkit?
+      options:
+        - dart pub global activate
+        - Standalone binary / install script
+        - From source
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux x64
+        - Linux arm64
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Windows x64
+        - Windows arm64
+        - WSL 2
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Flutter version, CI provider, proxy, logs from `~/.droidkit/logs/`…
