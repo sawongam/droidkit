@@ -194,6 +194,19 @@ class DroidkitContext {
     final env = Map<String, String>.of(io.Platform.environment);
     env['ANDROID_HOME'] = sdk.root;
     if (env.containsKey('ANDROID_SDK_ROOT')) env['ANDROID_SDK_ROOT'] = sdk.root;
+    // avdmanager (Java) takes its home from the OS account, not $HOME, so
+    // the two can disagree in containers or with HOME overridden. Pin it to
+    // the AVD directory droidkit itself lists.
+    if ((env['ANDROID_AVD_HOME'] ?? '').isEmpty &&
+        (env['ANDROID_USER_HOME'] ?? '').isEmpty) {
+      final avdHome = p.join(host.homeDirectory, '.android', 'avd');
+      try {
+        io.Directory(avdHome).createSync(recursive: true);
+        env['ANDROID_AVD_HOME'] = avdHome;
+      } on io.FileSystemException {
+        // Leave the tools to their own default.
+      }
+    }
     if (jdk != null) {
       env['JAVA_HOME'] = jdk.home;
       final sep = host.isWindows ? ';' : ':';
