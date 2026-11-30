@@ -248,8 +248,7 @@ class DroidkitCommandRunner extends CompletionCommandRunner<int> {
           ..info(
             '${lightYellow.wrap('Update available!')} '
             '${lightCyan.wrap(packageVersion)} → ${lightCyan.wrap(latest)}\n'
-            'Run ${lightCyan.wrap('dart pub global activate $packageName')} '
-            'to update.',
+            'To update: ${lightCyan.wrap(updateHint())}',
           );
       }
     } on Object {
